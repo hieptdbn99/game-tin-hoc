@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Trò chơi Lớp 3 - Thông tin hay Quyết định?</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #ffebcd; text-align: center; padding: 20px; }
+        h1 { color: #e74c3c; }
+        .game-box { background: white; margin: 20px auto; padding: 20px; border-radius: 15px; max-width: 800px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        button { padding: 15px 30px; margin: 10px; font-size: 18px; border: none; border-radius: 10px; cursor: pointer; }
+        .xanh { background: #2ecc71; color: white; }
+        .do { background: #e74c3c; color: white; }
+        .hidden { display: none; }
+        .result { font-size: 24px; font-weight: bold; margin: 20px; padding: 15px; border-radius: 10px; }
+        .correct { background: #d4edda; color: #155724; }
+        .wrong { background: #f8d7da; color: #721c24; }
+        .music-control { position: fixed; top: 20px; right: 20px; background: #3498db; color: white; border: none; padding: 10px 15px; border-radius: 50px; cursor: pointer; font-size: 16px; z-index: 1000; }
+        .music-control:hover { background: #2980b9; }
+    </style>
+</head>
+<body>
+    <!-- Nút điều khiển nhạc -->
+    <button id="musicToggle" class="music-control" onclick="toggleMusic()">🎵 ON</button>
+    
+    <h1>🎮 AI NHANH HƠN? - THÔNG TIN HAY QUYẾT ĐỊNH?</h1>
+    <div class="game-box">
+        <div id="question1">
+            <h2>“Mẹ gọi: ‘Chiều nay mẹ đón con ở cổng trường nhé!’”</h2>
+            <button class="xanh" onclick="checkAnswer('info', 'question1')">XANH = THÔNG TIN</button>
+            <button class="do" onclick="checkAnswer('decision', 'question1')">ĐỎ = QUYẾT ĐỊNH</button>
+        </div>
+
+        <div id="question2" class="hidden">
+            <h2>“Nghe tiếng trống, bạn ấy chạy thật nhanh vào lớp.”</h2>
+            <button class="xanh" onclick="checkAnswer('info', 'question2')">XANH = THÔNG TIN</button>
+            <button class="do" onclick="checkAnswer('decision', 'question2')">ĐỎ = QUYẾT ĐỊNH</button>
+        </div>
+
+        <div id="question3" class="hidden">
+            <h2>“Chó sủa ngoài cổng → Quyết định của em là gì?”</h2>
+            <p>(Thảo luận nhóm — GV hiện đáp án sau)</p>
+            <button onclick="showAnswer3()">Hiện đáp án</button>
+        </div>
+
+        <div id="result1" class="result hidden"></div>
+        <div id="result2" class="result hidden"></div>
+        <div id="result3" class="result hidden"></div>
+
+        <button id="next1" class="hidden" onclick="nextQuestion(1)">➡️ Câu tiếp theo</button>
+        <button id="next2" class="hidden" onclick="nextQuestion(2)">➡️ Câu cuối</button>
+    </div>
+
+    <!-- Âm thanh -->
+    <audio id="bgSound" src="bg_sound.mp3" loop></audio>
+    <audio id="correctSound" src="correct_sound.mp3"></audio>
+    <audio id="wrongSound" src="wrong_sound.mp3"></audio>
+
+    <script>
+        // Khởi tạo âm thanh nền
+        let musicPlaying = false;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const bgSound = document.getElementById('bgSound');
+            bgSound.volume = 0.3; // Điều chỉnh âm lượng nhạc nền
+            
+            // Tự động phát nhạc nền khi trang tải xong
+            setTimeout(() => {
+                startBackgroundMusic();
+            }, 1000); // Delay 1 giây để đảm bảo trang đã tải hoàn toàn
+        });
+        
+        function startBackgroundMusic() {
+            const bgSound = document.getElementById('bgSound');
+            bgSound.play().catch(e => {
+                console.log('Trình duyệt chặn tự động phát nhạc. Nhấn nút 🎵 để bật nhạc.');
+                // Nếu không thể tự động phát, đổi nút thành OFF
+                document.getElementById('musicToggle').textContent = '🔇 OFF';
+                musicPlaying = false;
+            });
+            if (!bgSound.paused) {
+                musicPlaying = true;
+                document.getElementById('musicToggle').textContent = '🎵 ON';
+            }
+        }
+        
+        function toggleMusic() {
+            const bgSound = document.getElementById('bgSound');
+            const musicButton = document.getElementById('musicToggle');
+            
+            if (musicPlaying) {
+                bgSound.pause();
+                musicButton.textContent = '🔇 OFF';
+                musicPlaying = false;
+            } else {
+                bgSound.play().catch(e => console.log('Không thể phát nhạc:', e));
+                musicButton.textContent = '🎵 ON';
+                musicPlaying = true;
+            }
+        }
+        function checkAnswer(answer, qId) {
+            const resultDiv = document.getElementById('result' + qId.slice(-1));
+            const correctSound = document.getElementById('correctSound');
+            const wrongSound = document.getElementById('wrongSound');
+
+            if (qId === 'question1' && answer === 'info') {
+                resultDiv.innerHTML = "✅ CHÍNH XÁC! Đây là THÔNG TIN!";
+                resultDiv.className = "result correct";
+                correctSound.play().catch(e => console.log('Không thể phát âm thanh:', e));
+                document.getElementById('next1').classList.remove('hidden');
+            } else if (qId === 'question2' && answer === 'decision') {
+                resultDiv.innerHTML = "✅ TUYỆT VỜI! Đây là QUYẾT ĐỊNH!";
+                resultDiv.className = "result correct";
+                correctSound.play().catch(e => console.log('Không thể phát âm thanh:', e));
+                document.getElementById('next2').classList.remove('hidden');
+            } else {
+                resultDiv.innerHTML = "❌ Ôi tiếc quá! Hãy thử lại nhé!";
+                resultDiv.className = "result wrong";
+                wrongSound.play().catch(e => console.log('Không thể phát âm thanh:', e));
+            }
+            resultDiv.classList.remove('hidden');
+        }
+
+        function nextQuestion(step) {
+            if (step === 1) {
+                document.getElementById('question1').classList.add('hidden');
+                document.getElementById('question2').classList.remove('hidden');
+                document.getElementById('next1').classList.add('hidden');
+            } else if (step === 2) {
+                document.getElementById('question2').classList.add('hidden');
+                document.getElementById('question3').classList.remove('hidden');
+                document.getElementById('next2').classList.add('hidden');
+            }
+        }
+
+        function showAnswer3() {
+            const resultDiv = document.getElementById('result3');
+            resultDiv.innerHTML = "🎉 ĐÓNG CỬA LẠI hoặc GỌI NGƯỜI LỚN!";
+            resultDiv.className = "result correct";
+            resultDiv.classList.remove('hidden');
+            document.getElementById('correctSound').play().catch(e => console.log('Không thể phát âm thanh:', e));
+        }
+    </script>
+</body>
+</html>
